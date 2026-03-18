@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nextron Energia — Operações</title>
+<style>
+  /* ========== RESET & BASE ========== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --teal:        #22C1C1;
+    --teal-hover:  #1DA8A8;
+    --teal-dark:   #0F5757;
+    --teal-deeper: #004D40;
+    --orange:      #F2A341;
+    --orange-hover:#E0923A;
+    --bg-page:     #F2F2F2;
+    --bg-card:     #FFFFFF;
+    --bg-sidebar:  #0F5757;
+    --text-dark:   #313131;
+    --text-body:   #666666;
+    --text-light:  #999999;
+    --border:      #E0E0E0;
+    --sidebar-w:   260px;
+    --radius:      12px;
+    --shadow:      0 2px 12px rgba(0,0,0,.08);
+    --transition:  .2s ease;
+  }
+
+  html { font-size: 15px; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg-page);
+    color: var(--text-body);
+    display: flex;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ========== SIDEBAR ========== */
+  .sidebar {
+    position: fixed; top: 0; left: 0;
+    width: var(--sidebar-w);
+    height: 100vh;
+    background: linear-gradient(180deg, var(--teal-dark) 0%, var(--teal-deeper) 100%);
+    display: flex; flex-direction: column;
+    z-index: 100;
+    transition: transform var(--transition);
+  }
+
+  .sidebar-brand {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+  }
+
+  .sidebar-brand h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 2px;
+  }
+
+  .sidebar-brand h1 span { color: var(--teal); }
+  .sidebar-brand p { font-size: .75rem; color: rgba(255,255,255,.5); margin-top: 2px; letter-spacing: 1px; text-transform: uppercase; }
+
+  .sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+
+  .nav-section-label {
+    font-size: .65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: rgba(255,255,255,.35);
+    padding: 12px 12px 6px;
+  }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    color: rgba(255,255,255,.7);
+    text-decoration: none;
+    font-size: .9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition);
+    margin-bottom: 2px;
+    user-select: none;
+  }
+
+  .nav-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+  .nav-item.active { background: var(--teal); color: #fff; box-shadow: 0 2px 10px rgba(34,193,193,.35); }
+  .nav-item svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid rgba(255,255,255,.1);
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--teal);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: .85rem;
+  }
+
+  .sidebar-footer .user-info { color: rgba(255,255,255,.7); font-size: .8rem; line-height: 1.3; }
+  .sidebar-footer .user-info strong { color: #fff; font-weight: 600; display: block; }
+
+  /* ========== MAIN CONTENT ========== */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    min-height: 100vh;
+  }
+
+  .topbar {
+    position: sticky; top: 0;
+    background: rgba(255,255,255,.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    z-index: 50;
+  }
+
+  .topbar h2 { font-size: 1.15rem; font-weight: 700; color: var(--text-dark); }
+
+  .topbar-right { display: flex; align-items: center; gap: 16px; }
+
+  .topbar-badge {
+    background: var(--teal);
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: .5px;
+  }
+
+  .page-content { padding: 28px 32px 48px; }
+
+  /* ========== PAGE: hidden by default ========== */
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn .3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ========== CARDS GRID ========== */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 24px;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: transform var(--transition), box-shadow var(--transition);
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 6px 24px rgba(0,0,0,.12); }
+
+  .card-header {
+    padding: 20px 24px;
+    display: flex; align-items: center; gap: 14px;
+  }
+
+  .card-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: .7rem;
+    letter-spacing: .5px;
+    flex-shrink: 0;
+  }
+
+  .card-icon.cemig   { background: linear-gradient(135deg, #2E7D32, #43A047); }
+  .card-icon.copel   { background: linear-gradient(135deg, #E65100, #FB8C00); }
+  .card-icon.equat   { background: linear-gradient(135deg, #1565C0, #42A5F5); }
+
+  .card-title { font-size: 1.05rem; font-weight: 700; color: var(--text-dark); }
+  .card-subtitle { font-size: .78rem; color: var(--text-light); margin-top: 2px; }
+
+  .card-body { padding: 0 24px 24px; }
+  .card-body p { font-size: .85rem; line-height: 1.6; margin-bottom: 16px; color: var(--text-body); }
+
+  .card-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: .82rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: all var(--transition);
+    outline: none;
+  }
+
+  .btn svg { width: 16px; height: 16px; }
+
+  .btn-primary { background: var(--teal); color: #fff; }
+  .btn-primary:hover { background: var(--teal-hover); box-shadow: 0 3px 12px rgba(34,193,193,.3); }
+
+  .btn-outline { background: transparent; color: var(--teal-dark); border: 1.5px solid var(--border); }
+  .btn-outline:hover { border-color: var(--teal); color: var(--teal); }
+
+  .btn-orange { background: var(--orange); color: #fff; }
+  .btn-orange:hover { background: var(--orange-hover); }
+
+  .btn-disabled { background: #ddd; color: #999; pointer-events: none; }
+
+  /* ========== DISTRIBUTOR SECTION ========== */
+  .dist-section { margin-bottom: 36px; }
+
+  .dist-section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .dist-section-title .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .dot.cemig  { background: #43A047; }
+  .dot.copel  { background: #FB8C00; }
+  .dot.equat  { background: #42A5F5; }
+
+  /* ========== EXTENSION CARD (more detailed) ========== */
+  .ext-card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border-left: 4px solid transparent;
+    padding: 24px;
+    transition: all var(--transition);
+  }
+  .ext-card:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(0,0,0,.1); }
+  .ext-card.cemig  { border-left-color: #43A047; }
+  .ext-card.copel  { border-left-color: #FB8C00; }
+  .ext-card.equat  { border-left-color: #42A5F5; }
+
+  .ext-card-top { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+
+  .ext-card h3 { font-size: 1rem; font-weight: 700; color: var(--text-dark); }
+  .ext-card .ext-desc { font-size: .83rem; color: var(--text-body); line-height: 1.6; margin-top: 4px; }
+
+  .ext-badge {
+    font-size: .65rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .ext-badge.demo  { background: #E8F5E9; color: #2E7D32; }
+  .ext-badge.site  { background: #E3F2FD; color: #1565C0; }
+
+  /* ========== CSV UPLOAD ZONE ========== */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    text-align: center;
+    transition: all var(--transition);
+    cursor: pointer;
+    margin-top: 16px;
+    position: relative;
+  }
+  .upload-zone:hover, .upload-zone.dragover { border-color: var(--teal); background: rgba(34,193,193,.04); }
+
+  .upload-zone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer;
+  }
+
+  .upload-zone svg { color: var(--teal); margin-bottom: 8px; }
+  .upload-zone p { font-size: .85rem; color: var(--text-body); }
+  .upload-zone .hint { font-size: .72rem; color: var(--text-light); margin-top: 4px; }
+
+  .upload-preview {
+    display: none;
+    margin-top: 16px;
+    background: #F8F9FA;
+    border-radius: 8px;
+    padding: 16px;
+    max-height: 280px;
+    overflow: auto;
+  }
+
+  .upload-preview table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .78rem;
+  }
+  .upload-preview th {
+    text-align: left;
+    padding: 6px 10px;
+    background: var(--teal-dark);
+    color: #fff;
+    font-weight: 600;
+    position: sticky; top: 0;
+  }
+  .upload-preview td { padding: 6px 10px; border-bottom: 1px solid #eee; color: var(--text-dark); }
+  .upload-preview tr:hover td { background: rgba(34,193,193,.05); }
+
+  .upload-stats {
+    display: flex; gap: 16px; margin-top: 12px; flex-wrap: wrap;
+  }
+
+  .stat-chip {
+    font-size: .78rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: #E0F7FA;
+    color: var(--teal-dark);
+    font-weight: 600;
+  }
+
+  .upload-actions { margin-top: 16px; display: flex; gap: 10px; }
+
+  /* ========== STEPS ========== */
+  .steps { margin-top: 16px; }
+  .step {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 0;
+    font-size: .83rem;
+    color: var(--text-body);
+    line-height: 1.5;
+  }
+  .step-num {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--teal);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .7rem; font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ========== PLACEHOLDER PAGE ========== */
+  .placeholder-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+    text-align: center;
+  }
+  .placeholder-page svg { color: var(--border); margin-bottom: 16px; }
+  .placeholder-page h3 { color: var(--text-dark); font-size: 1.2rem; margin-bottom: 8px; }
+  .placeholder-page p { color: var(--text-light); font-size: .9rem; max-width: 400px; }
+
+  /* ========== DASHBOARD MINI CARDS ========== */
+  .dash-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+    margin-bottom: 32px;
+  }
+
+  .dash-card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px;
+  }
+
+  .dash-card .label { font-size: .75rem; color: var(--text-light); text-transform: uppercase; letter-spacing: .5px; font-weight: 600; }
+  .dash-card .value { font-size: 1.8rem; font-weight: 800; color: var(--text-dark); margin: 6px 0 4px; }
+  .dash-card .sub { font-size: .78rem; color: var(--teal); font-weight: 600; }
+
+  /* ========== CONFIG MODAL ========== */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.45);
+    z-index: 200;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: #fff;
+    border-radius: var(--radius);
+    width: 480px;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 16px 48px rgba(0,0,0,.2);
+    padding: 28px;
+  }
+
+  .modal h3 { font-size: 1.1rem; font-weight: 700; color: var(--text-dark); margin-bottom: 16px; }
+
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: .8rem; font-weight: 600; color: var(--text-dark); margin-bottom: 6px; }
+  .form-group input {
+    width: 100%; padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: .85rem;
+    outline: none;
+    transition: border var(--transition);
+  }
+  .form-group input:focus { border-color: var(--teal); }
+
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+  /* ========== TOAST ========== */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--teal-dark);
+    color: #fff;
+    padding: 14px 24px;
+    border-radius: 10px;
+    font-size: .85rem;
+    font-weight: 500;
+    box-shadow: 0 4px 20px rgba(0,0,0,.2);
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all .3s ease;
+    z-index: 300;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ========== RESPONSIVE ========== */
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .topbar { padding: 14px 20px; }
+    .page-content { padding: 20px; }
+    .cards-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ========== GUIDE MODAL ========== */
+  .guide-modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 250;
+    align-items: center; justify-content: center;
+  }
+  .guide-modal-overlay.active { display: flex; }
+
+  .guide-modal {
+    background: #fff;
+    border-radius: var(--radius);
+    width: 520px;
+    max-width: 92vw;
+    box-shadow: 0 20px 60px rgba(0,0,0,.25);
+    overflow: hidden;
+    animation: modalSlide .25s ease;
+  }
+  @keyframes modalSlide { from { opacity:0; transform:scale(.95) translateY(10px); } to { opacity:1; transform:scale(1) translateY(0); } }
+
+  .guide-modal-header {
+    padding: 20px 24px;
+    display: flex; align-items: center; gap: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .guide-modal-header .gm-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: .65rem;
+  }
+
+  .guide-modal-header h3 { font-size: 1.05rem; font-weight: 700; color: var(--text-dark); }
+  .guide-modal-header p { font-size: .78rem; color: var(--text-light); margin-top: 2px; }
+
+  .guide-modal-body { padding: 24px; }
+
+  .guide-visual {
+    background: #F8F9FA;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .guide-toolbar-mock {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #DEE2E6;
+    border-radius: 6px;
+    padding: 8px 14px;
+    margin-bottom: 12px;
+  }
+
+  .guide-toolbar-mock .ext-dot {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    background: #ADB5BD;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .5rem; font-weight: 800; color: #fff;
+    cursor: default;
+  }
+
+  .guide-toolbar-mock .ext-dot.highlight {
+    animation: pulse 1.5s ease infinite;
+    box-shadow: 0 0 0 3px rgba(34,193,193,.4);
+    position: relative;
+  }
+
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(34,193,193,.4); } 50% { box-shadow: 0 0 0 8px rgba(34,193,193,.15); } }
+
+  .guide-arrow {
+    font-size: 1.5rem;
+    color: var(--teal);
+    margin: 4px 0;
+    animation: bounce 1s ease infinite;
+  }
+  @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+  .guide-caption { font-size: .82rem; color: var(--text-body); font-weight: 500; }
+
+  .guide-steps-list { list-style: none; padding: 0; }
+  .guide-steps-list li {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 0;
+    font-size: .83rem; color: var(--text-body); line-height: 1.5;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .guide-steps-list li:last-child { border-bottom: none; }
+  .guide-steps-list .gs-num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--teal);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .65rem; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+  }
+
+  .guide-modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 10px;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #aaa; }
+</style>
+</head>
+<body>
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <h1>nextr<span>o</span>n</h1>
+    <p>energia — operações</p>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+
+    <a class="nav-item active" data-page="dashboard" onclick="switchPage('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+      Dashboard Faturas
+    </a>
+
+    <a class="nav-item" data-page="faturas" onclick="switchPage('faturas')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/>
+      </svg>
+      Obtenção de Faturas
+    </a>
+
+    <div class="nav-section-label" style="margin-top:12px">Análise</div>
+
+    <a class="nav-item" data-page="auditoria" onclick="switchPage('auditoria')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+        <rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/>
+      </svg>
+      Auditoria de Crédito
+    </a>
+
+    <a class="nav-item" data-page="geradores" onclick="switchPage('geradores')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+      Painel de Geradores
+    </a>
+
+    <div class="nav-section-label" style="margin-top:12px">Sistema</div>
+
+    <a class="nav-item" onclick="openConfigModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+      </svg>
+      Configurações
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="avatar">FT</div>
+    <div class="user-info">
+      <strong>Filipe Tavares</strong>
+      Nextron Energia
+    </div>
+  </div>
+</aside>
+
+<!-- ===== MAIN ===== -->
+<div class="main">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <h2 id="topbar-title">Dashboard Faturas</h2>
+    <div class="topbar-right">
+      <span class="topbar-badge">v1.0 — Operações</span>
+    </div>
+  </header>
+
+  <!-- ===== PAGE: DASHBOARD ===== -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-content">
+
+      <div class="dash-grid">
+        <div class="dash-card">
+          <div class="label">Extensões Ativas</div>
+          <div class="value">3</div>
+          <div class="sub">CEMIG · COPEL · Equatorial GO</div>
+        </div>
+        <div class="dash-card">
+          <div class="label">Distribuidoras</div>
+          <div class="value">3</div>
+          <div class="sub">MG · PR · GO</div>
+        </div>
+        <div class="dash-card">
+          <div class="label">Tipo — Demonstrativo</div>
+          <div class="value">2</div>
+          <div class="sub">CEMIG · COPEL</div>
+        </div>
+        <div class="dash-card">
+          <div class="label">Tipo — Obtenção via Site</div>
+          <div class="value">1</div>
+          <div class="sub">Equatorial GO</div>
+        </div>
+      </div>
+
+      <h3 style="font-size:1rem;font-weight:700;color:var(--text-dark);margin-bottom:16px;">Visão Geral das Ferramentas</h3>
+
+      <div class="cards-grid">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon cemig">CEMIG</div>
+            <div>
+              <div class="card-title">CEMIG — Saldo GD</div>
+              <div class="card-subtitle">Minas Gerais · Demonstrativo</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <p>Download automático de ZIPs de Consulta Saldo GD no portal CEMIG Atende, com envio por email e rastreamento em Google Sheets.</p>
+            <div class="card-actions">
+              <span class="ext-badge demo">Demonstrativo</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon copel">COPEL</div>
+            <div>
+              <div class="card-title">COPEL — Micro/Mini Geração</div>
+              <div class="card-subtitle">Paraná · Demonstrativo</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <p>Solicita demonstrativos .txt no portal COPEL, processa emails no Gmail, e consolida dados no Google Sheets com aba Compilado.</p>
+            <div class="card-actions">
+              <span class="ext-badge demo">Demonstrativo</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon equat">EQT-GO</div>
+            <div>
+              <div class="card-title">Equatorial Goiás — Faturas</div>
+              <div class="card-subtitle">Goiás · Obtenção via Site</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <p>Download de PDFs de faturas via Segunda Via e Histórico no portal da Equatorial Goiás, com suporte a CSV/JSON de clientes.</p>
+            <div class="card-actions">
+              <span class="ext-badge site">Obtenção via Site</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== PAGE: OBTENÇÃO DE FATURAS ===== -->
+  <div class="page" id="page-faturas">
+    <div class="page-content">
+
+      <!-- CEMIG -->
+      <div class="dist-section">
+        <div class="dist-section-title">
+          <span class="dot cemig"></span> CEMIG — Minas Gerais
+        </div>
+        <div class="ext-card cemig">
+          <div class="ext-card-top">
+            <div class="card-icon cemig" style="width:42px;height:42px;font-size:.6rem;">CEMIG</div>
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <h3>Consulta Saldo GD</h3>
+                <span class="ext-badge demo">Demonstrativo</span>
+              </div>
+              <p class="ext-desc">
+                Acessa o portal CEMIG Atende, seleciona CNPJ e UC, faz download do ZIP de Consulta Saldo GD, salva na pasta destino, e envia por email para <strong>faturas@nextron.ai</strong>. Status registrado no Google Sheets (colunas C/D).
+              </p>
+            </div>
+          </div>
+
+          <div class="steps">
+            <div class="step"><span class="step-num">1</span> Instale a extensão em <code>chrome://extensions</code> (modo desenvolvedor)</div>
+            <div class="step"><span class="step-num">2</span> Configure a pasta destino e autorize Google (aba Config do popup)</div>
+            <div class="step"><span class="step-num">3</span> Carregue as UCs do Google Sheets e clique "Iniciar"</div>
+            <div class="step"><span class="step-num">4</span> Resolva o reCAPTCHA manualmente no login. A extensão continua automaticamente.</div>
+          </div>
+
+          <div class="card-actions" style="margin-top:18px;">
+            <button class="btn btn-primary" onclick="openExtension('cemig')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              Como abrir a extensão
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COPEL -->
+      <div class="dist-section">
+        <div class="dist-section-title">
+          <span class="dot copel"></span> COPEL — Paraná
+        </div>
+        <div class="ext-card copel">
+          <div class="ext-card-top">
+            <div class="card-icon copel" style="width:42px;height:42px;font-size:.6rem;">COPEL</div>
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <h3>Demonstrativo Micro/Mini Geração</h3>
+                <span class="ext-badge demo">Demonstrativo</span>
+              </div>
+              <p class="ext-desc">
+                <strong>Etapa 1 — Solicitar:</strong> Login no portal COPEL, navega cada UC, solicita .txt por email.<br>
+                <strong>Etapa 2 — Processar:</strong> Busca emails no Gmail, parseia CSV, grava no Google Sheets (uma aba por UC geradora + aba Compilado com métricas agregadas).
+              </p>
+            </div>
+          </div>
+
+          <div class="steps">
+            <div class="step"><span class="step-num">1</span> Instale a extensão e autorize Google OAuth (aba Config)</div>
+            <div class="step"><span class="step-num">2</span> Na aba <strong>Solicitar</strong>: selecione CNPJ, mês de referência, e clique Iniciar</div>
+            <div class="step"><span class="step-num">3</span> Aguarde os emails da COPEL (pode levar minutos)</div>
+            <div class="step"><span class="step-num">4</span> Na aba <strong>Processar</strong>: clique "Processar Emails" para consolidar no Sheets</div>
+          </div>
+
+          <div class="card-actions" style="margin-top:18px;">
+            <button class="btn btn-orange" onclick="openExtension('copel')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              Como abrir a extensão
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- EQUATORIAL GO -->
+      <div class="dist-section">
+        <div class="dist-section-title">
+          <span class="dot equat"></span> Equatorial Goiás
+        </div>
+        <div class="ext-card equat">
+          <div class="ext-card-top">
+            <div class="card-icon equat" style="width:42px;height:42px;font-size:.55rem;">EQT-GO</div>
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <h3>Download de Faturas</h3>
+                <span class="ext-badge site">Obtenção via Site</span>
+              </div>
+              <p class="ext-desc">
+                Baixa PDFs de faturas do portal da Equatorial Goiás. Tenta Segunda Via primeiro (fatura em aberto), com fallback para Histórico de Faturas (fatura paga). Suporta CSV e JSON como entrada de clientes.
+              </p>
+            </div>
+          </div>
+
+          <div class="steps">
+            <div class="step"><span class="step-num">1</span> Prepare um CSV com as colunas: <code>Numero Instalacao, Documento Tipo, Documento Numero, Data de Nascimento, Referência</code></div>
+            <div class="step"><span class="step-num">2</span> Faça upload do CSV abaixo para validação e visualização</div>
+            <div class="step"><span class="step-num">3</span> Copie o JSON gerado ou carregue direto na extensão</div>
+            <div class="step"><span class="step-num">4</span> Abra a extensão, cole/carregue o arquivo e clique Iniciar</div>
+          </div>
+
+          <!-- Upload Zone -->
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" id="csvFileInput" accept=".csv,.json">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <p>Arraste seu CSV aqui ou clique para selecionar</p>
+            <p class="hint">Aceita .csv (separador , ou ;) e .json</p>
+          </div>
+
+          <!-- Preview -->
+          <div class="upload-preview" id="uploadPreview">
+            <div class="upload-stats" id="uploadStats"></div>
+            <table>
+              <thead id="previewHead"></thead>
+              <tbody id="previewBody"></tbody>
+            </table>
+          </div>
+
+          <div class="upload-actions" id="uploadActions" style="display:none;">
+            <button class="btn btn-primary" onclick="downloadJSON()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Baixar JSON formatado
+            </button>
+            <button class="btn btn-outline" onclick="copyJSON()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+              Copiar JSON
+            </button>
+            <button class="btn btn-outline" onclick="openExtension('equatorial')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+              Como abrir a extensão
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== PAGE: AUDITORIA ===== -->
+  <div class="page" id="page-auditoria">
+    <div class="page-content">
+      <div class="placeholder-page">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+          <rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/>
+        </svg>
+        <h3>Auditoria de Crédito</h3>
+        <p>Em breve. Esta seção permitirá auditar créditos de energia compensada, consumida e saldos por UC geradora.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: GERADORES ===== -->
+  <div class="page" id="page-geradores">
+    <div class="page-content">
+      <div class="placeholder-page">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <h3>Painel de Geradores</h3>
+        <p>Em breve. Esta seção exibirá dados consolidados das usinas geradoras, produção e performance.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== CONFIG MODAL ===== -->
+<div class="modal-overlay" id="configModal">
+  <div class="modal">
+    <h3>Configurações das Extensões</h3>
+
+    <div class="form-group">
+      <label>ID da Extensão — CEMIG</label>
+      <input type="text" id="cfgCemig" placeholder="Ex: abcdefghijklmnopqrstuvwxyz">
+    </div>
+    <div class="form-group">
+      <label>ID da Extensão — COPEL</label>
+      <input type="text" id="cfgCopel" placeholder="Ex: abcdefghijklmnopqrstuvwxyz">
+    </div>
+    <div class="form-group">
+      <label>ID da Extensão — Equatorial GO</label>
+      <input type="text" id="cfgEquatorial" placeholder="Ex: abcdefghijklmnopqrstuvwxyz">
+    </div>
+
+    <p style="font-size:.78rem;color:var(--text-light);margin-top:8px;">
+      Encontre o ID em <code>chrome://extensions</code> com o modo desenvolvedor ativo. O ID é o código abaixo do nome da extensão.
+    </p>
+
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeConfigModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveConfig()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GUIDE MODAL ===== -->
+<div class="guide-modal-overlay" id="guideModal">
+  <div class="guide-modal">
+    <div class="guide-modal-header">
+      <div class="gm-icon" id="gmIcon">EXT</div>
+      <div>
+        <h3 id="gmTitle">Como abrir a extensão</h3>
+        <p id="gmSubtitle">Extensão Chrome</p>
+      </div>
+    </div>
+    <div class="guide-modal-body">
+      <div class="guide-visual">
+        <div class="guide-toolbar-mock">
+          <div class="ext-dot">A</div>
+          <div class="ext-dot">B</div>
+          <div class="ext-dot highlight" id="gmHighlight">?</div>
+          <div class="ext-dot">D</div>
+        </div>
+        <div class="guide-arrow">&#8593;</div>
+        <div class="guide-caption">Clique no icone da extensao na barra de ferramentas do Chrome</div>
+      </div>
+      <ul class="guide-steps-list" id="gmSteps"></ul>
+    </div>
+    <div class="guide-modal-footer">
+      <button class="btn btn-outline" onclick="closeGuideModal()">Fechar</button>
+      <button class="btn btn-primary" onclick="goToExtensions()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        Ir para chrome://extensions
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== STATE =====
+let parsedClients = [];
+const EXT_IDS_KEY = 'nextron_ext_ids';
+
+// ===== NAVIGATION =====
+const pageTitles = {
+  dashboard: 'Dashboard Faturas',
+  faturas: 'Obtenção de Faturas',
+  auditoria: 'Auditoria de Crédito',
+  geradores: 'Painel de Geradores'
+};
+
+function switchPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item[data-page]').forEach(n => n.classList.remove('active'));
+
+  const page = document.getElementById('page-' + pageId);
+  const nav = document.querySelector('.nav-item[data-page="' + pageId + '"]');
+
+  if (page) page.classList.add('active');
+  if (nav) nav.classList.add('active');
+
+  document.getElementById('topbar-title').textContent = pageTitles[pageId] || pageId;
+}
+
+// ===== EXTENSION GUIDE DATA =====
+const EXT_GUIDE = {
+  cemig: {
+    name: 'CEMIG — Consulta Saldo GD',
+    subtitle: 'Demonstrativo · Minas Gerais',
+    iconText: 'CEMIG',
+    iconClass: 'cemig',
+    highlight: 'C',
+    steps: [
+      'Verifique se a extensão está instalada em <strong>chrome://extensions</strong> com modo desenvolvedor ativo',
+      'Procure o ícone da extensão <strong>CEMIG Saldo GD</strong> na barra de ferramentas do Chrome (canto superior direito)',
+      'Se não estiver visível, clique no ícone de <strong>quebra-cabeça</strong> (extensões) e fixe a extensão',
+      'Clique no ícone para abrir o popup — use a aba <strong>Config</strong> para configurar e <strong>Executar</strong> para iniciar'
+    ]
+  },
+  copel: {
+    name: 'COPEL — Demonstrativo',
+    subtitle: 'Micro/Mini Geração · Paraná',
+    iconText: 'COPEL',
+    iconClass: 'copel',
+    highlight: 'CP',
+    steps: [
+      'Verifique se a extensão está instalada em <strong>chrome://extensions</strong> com modo desenvolvedor ativo',
+      'Procure o ícone da extensão <strong>COPEL Demonstrativos</strong> na barra de ferramentas do Chrome',
+      'Se não estiver visível, clique no ícone de <strong>quebra-cabeça</strong> (extensões) e fixe a extensão',
+      'Clique no ícone — use <strong>Solicitar</strong> para pedir os .txt e <strong>Processar</strong> para consolidar no Sheets'
+    ]
+  },
+  equatorial: {
+    name: 'Equatorial GO — Faturas',
+    subtitle: 'Obtenção via Site · Goiás',
+    iconText: 'EQT',
+    iconClass: 'equat',
+    highlight: 'EQ',
+    steps: [
+      'Verifique se a extensão está instalada em <strong>chrome://extensions</strong> com modo desenvolvedor ativo',
+      'Procure o ícone da extensão <strong>Equatorial Downloader</strong> na barra de ferramentas do Chrome',
+      'Se não estiver visível, clique no ícone de <strong>quebra-cabeça</strong> (extensões) e fixe a extensão',
+      'Clique no ícone, carregue o <strong>CSV ou JSON</strong> de clientes, e clique <strong>Iniciar</strong>',
+      '<strong>Dica:</strong> Habilite o modo anônimo nas configurações da extensão para melhor performance'
+    ]
+  }
+};
+
+function openExtension(type) {
+  const guide = EXT_GUIDE[type];
+  if (!guide) return;
+
+  document.getElementById('gmIcon').className = 'gm-icon card-icon ' + guide.iconClass;
+  document.getElementById('gmIcon').textContent = guide.iconText;
+  document.getElementById('gmTitle').textContent = guide.name;
+  document.getElementById('gmSubtitle').textContent = guide.subtitle;
+  document.getElementById('gmHighlight').textContent = guide.highlight;
+
+  const stepsList = document.getElementById('gmSteps');
+  stepsList.innerHTML = guide.steps.map((s, i) =>
+    '<li><span class="gs-num">' + (i + 1) + '</span><span>' + s + '</span></li>'
+  ).join('');
+
+  document.getElementById('guideModal').classList.add('active');
+}
+
+function closeGuideModal() {
+  document.getElementById('guideModal').classList.remove('active');
+}
+
+function goToExtensions() {
+  window.open('chrome://extensions', '_blank');
+  showToast('Se o Chrome bloqueou, digite chrome://extensions na barra de endereço.');
+}
+
+document.getElementById('guideModal').addEventListener('click', function(e) {
+  if (e.target === this) closeGuideModal();
+});
+
+// ===== CONFIG MODAL =====
+function openConfigModal() {
+  const config = JSON.parse(localStorage.getItem(EXT_IDS_KEY) || '{}');
+  document.getElementById('cfgCemig').value = config.cemig || '';
+  document.getElementById('cfgCopel').value = config.copel || '';
+  document.getElementById('cfgEquatorial').value = config.equatorial || '';
+  document.getElementById('configModal').classList.add('active');
+}
+
+function closeConfigModal() {
+  document.getElementById('configModal').classList.remove('active');
+}
+
+function saveConfig() {
+  const config = {
+    cemig: document.getElementById('cfgCemig').value.trim(),
+    copel: document.getElementById('cfgCopel').value.trim(),
+    equatorial: document.getElementById('cfgEquatorial').value.trim()
+  };
+  localStorage.setItem(EXT_IDS_KEY, JSON.stringify(config));
+  closeConfigModal();
+  showToast('IDs das extensões salvos com sucesso!');
+}
+
+// Close modal on overlay click
+document.getElementById('configModal').addEventListener('click', function(e) {
+  if (e.target === this) closeConfigModal();
+});
+
+// ===== CSV PARSER =====
+function parseCSV(text) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
+  if (lines.length < 2) throw new Error('CSV vazio ou sem dados');
+
+  const sep = lines[0].includes(';') ? ';' : ',';
+  const clients = [];
+
+  for (let i = 1; i < lines.length; i++) {
+    const cols = lines[i].split(sep);
+    if (cols.length < 3 || !cols[0].trim()) continue;
+
+    const uc = cols[0].trim();
+    const tipo = (cols[1] || 'CPF').trim().toUpperCase();
+    const doc = (cols[2] || '').trim().replace(/\D/g, '');
+    const nasc = (cols[3] || '').trim();
+    const ref = (cols[4] || '').trim();
+
+    if (!uc || !doc) continue;
+    clients.push({ uc, tipo, doc, nasc, ref });
+  }
+  if (clients.length === 0) throw new Error('Nenhum registro válido encontrado');
+  return clients;
+}
+
+function formatDoc(raw, tipo) {
+  const d = raw.replace(/\D/g, '');
+  if (tipo === 'CNPJ' || d.length > 11) {
+    const p = d.padStart(14, '0');
+    return p.slice(0,2)+'.'+p.slice(2,5)+'.'+p.slice(5,8)+'/'+p.slice(8,12)+'-'+p.slice(12,14);
+  }
+  const p = d.padStart(11, '0');
+  return p.slice(0,3)+'.'+p.slice(3,6)+'.'+p.slice(6,9)+'-'+p.slice(9,11);
+}
+
+// ===== FILE UPLOAD =====
+const uploadZone = document.getElementById('uploadZone');
+const csvInput = document.getElementById('csvFileInput');
+
+csvInput.addEventListener('change', (e) => {
+  if (e.target.files.length) handleFile(e.target.files[0]);
+});
+
+uploadZone.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  uploadZone.classList.add('dragover');
+});
+
+uploadZone.addEventListener('dragleave', () => {
+  uploadZone.classList.remove('dragover');
+});
+
+uploadZone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  uploadZone.classList.remove('dragover');
+  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+});
+
+function handleFile(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const text = e.target.result;
+      if (file.name.endsWith('.json')) {
+        parsedClients = JSON.parse(text);
+        if (!Array.isArray(parsedClients)) throw new Error('JSON deve ser um array');
+      } else {
+        parsedClients = parseCSV(text);
+      }
+      renderPreview(parsedClients, file.name);
+      showToast(parsedClients.length + ' clientes carregados de ' + file.name);
+    } catch (err) {
+      showToast('Erro: ' + err.message);
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function renderPreview(clients, filename) {
+  const preview = document.getElementById('uploadPreview');
+  const stats = document.getElementById('uploadStats');
+  const head = document.getElementById('previewHead');
+  const body = document.getElementById('previewBody');
+  const actions = document.getElementById('uploadActions');
+
+  const cpfCount = clients.filter(c => c.tipo === 'CPF').length;
+  const cnpjCount = clients.filter(c => c.tipo === 'CNPJ').length;
+  const refs = [...new Set(clients.map(c => c.ref).filter(Boolean))];
+
+  stats.innerHTML =
+    '<span class="stat-chip">' + clients.length + ' clientes</span>' +
+    '<span class="stat-chip">' + cpfCount + ' CPF</span>' +
+    '<span class="stat-chip">' + cnpjCount + ' CNPJ</span>' +
+    (refs.length ? '<span class="stat-chip">Ref: ' + refs.join(', ') + '</span>' : '');
+
+  head.innerHTML = '<tr><th>UC</th><th>Tipo</th><th>Documento</th><th>Nasc.</th><th>Ref</th></tr>';
+
+  body.innerHTML = clients.slice(0, 50).map(c =>
+    '<tr>' +
+    '<td>' + c.uc + '</td>' +
+    '<td>' + c.tipo + '</td>' +
+    '<td>' + formatDoc(c.doc, c.tipo) + '</td>' +
+    '<td>' + (c.nasc || '—') + '</td>' +
+    '<td>' + (c.ref || '—') + '</td>' +
+    '</tr>'
+  ).join('');
+
+  if (clients.length > 50) {
+    body.innerHTML += '<tr><td colspan="5" style="text-align:center;color:var(--text-light);padding:12px;">... e mais ' + (clients.length - 50) + ' registros</td></tr>';
+  }
+
+  preview.style.display = 'block';
+  actions.style.display = 'flex';
+}
+
+// ===== JSON EXPORT =====
+function downloadJSON() {
+  if (!parsedClients.length) return showToast('Nenhum dado carregado');
+  const blob = new Blob([JSON.stringify(parsedClients, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'clientes-equatorial.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('JSON baixado com sucesso!');
+}
+
+function copyJSON() {
+  if (!parsedClients.length) return showToast('Nenhum dado carregado');
+  navigator.clipboard.writeText(JSON.stringify(parsedClients, null, 2))
+    .then(() => showToast('JSON copiado para a área de transferência!'))
+    .catch(() => showToast('Erro ao copiar'));
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+  // Welcome toast on first visit
+  if (!localStorage.getItem('nextron_visited')) {
+    localStorage.setItem('nextron_visited', '1');
+    setTimeout(() => showToast('Bem-vindo ao painel de Operações Nextron!'), 800);
+  }
+});
+</script>
+
+</body>
+</html>
